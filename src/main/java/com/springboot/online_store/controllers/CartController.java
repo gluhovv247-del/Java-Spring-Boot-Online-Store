@@ -1,8 +1,11 @@
 package com.springboot.online_store.controllers;
 
+import com.springboot.online_store.dtos.cart.CartDto;
 import com.springboot.online_store.dtos.cart.CartItemDto;
 import com.springboot.online_store.dtos.cart.UpdateCartItemDto;
-import com.springboot.online_store.services.CartItemService;
+import com.springboot.online_store.entities.Cart;
+import com.springboot.online_store.security.SecurityHelper;
+import com.springboot.online_store.services.CartService;
 import jakarta.validation.Valid;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
@@ -14,39 +17,42 @@ import java.util.List;
 @Slf4j
 @RestController
 @RequestMapping("/carts")
-public class CartItemController {
-    private final CartItemService cartService;
+public class CartController {
+    private final CartService cartService;
+    private final SecurityHelper securityHelper;
 
-    public CartItemController(CartItemService cartService) {
+    public CartController(CartService cartService, SecurityHelper securityHelper) {
         this.cartService = cartService;
+        this.securityHelper = securityHelper;
     }
 
     @PostMapping
     public ResponseEntity<CartItemDto> createCartItem(@Valid @RequestBody CartItemDto cartItemDto){
         log.info("create cart item = {}", cartItemDto);
+        String email = securityHelper.getCurrentName();
         return ResponseEntity.status(HttpStatus.CREATED)
-                .body(cartService.createCartItem(cartItemDto));
+                .body(cartService.createCartItem(email, cartItemDto));
     }
 
     @GetMapping
-    public ResponseEntity<List<CartItemDto>> getAllCartItems(
-            @RequestParam(required = false) Integer pageSize,
-            @RequestParam(required = false) Integer pageNumber
-    ){
-        log.info("get all cart Items");
-        return ResponseEntity.ok(cartService.getCartItems(pageSize, pageNumber));
+    public ResponseEntity<CartDto> getCart(){
+        log.info("get cart");
+        String userEmail = securityHelper.getCurrentName();
+        return ResponseEntity.ok(cartService.getCartWithCartItems(userEmail));
     }
 
     @GetMapping("{id}")
     public ResponseEntity<CartItemDto> getCartItemById(@PathVariable("id") Long id){
         log.info("get cart item by id = {}", id);
-        return ResponseEntity.ok(cartService.getCartItemById(id));
+        String userEmail = securityHelper.getCurrentName();
+        return ResponseEntity.ok(cartService.getCartItemById(userEmail, id));
     }
 
     @DeleteMapping("{id}")
     public ResponseEntity<Void> deleteCartItem(@PathVariable("id") Long id){
         log.info("delete cart item by id = {}", id);
-        cartService.deleteCartItem(id);
+        String userEmail = securityHelper.getCurrentName();
+        cartService.deleteCartItem(userEmail, id);
         return ResponseEntity.noContent().build();
     }
 
@@ -56,6 +62,7 @@ public class CartItemController {
             @Valid @RequestBody UpdateCartItemDto cartItemDto
     ){
         log.info("update cart item by id = {}", id);
-        return ResponseEntity.ok(cartService.updateCartItem(id, cartItemDto));
+        String userEmail = securityHelper.getCurrentName();
+        return ResponseEntity.ok(cartService.updateCartItem(userEmail, id, cartItemDto));
     }
 }

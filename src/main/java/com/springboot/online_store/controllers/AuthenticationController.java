@@ -4,6 +4,7 @@ import com.springboot.online_store.dtos.user.AuthResponse;
 import com.springboot.online_store.dtos.user.UserCreateDto;
 import com.springboot.online_store.dtos.user.UserLogin;
 import com.springboot.online_store.services.UserService;
+import jakarta.validation.Valid;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -23,7 +24,7 @@ public class AuthenticationController {
     }
 
     @PostMapping("/signin")
-    public ResponseEntity<AuthResponse> loginUser(@RequestBody UserLogin userLogin){
+    public ResponseEntity<AuthResponse> loginUser(@Valid @RequestBody UserLogin userLogin){
         log.info("login user");
         return ResponseEntity.status(HttpStatus.OK).body(
                 userService.login(userLogin)
@@ -31,7 +32,7 @@ public class AuthenticationController {
     }
 
     @PostMapping("/signup")
-    public ResponseEntity<AuthResponse> registerUser(@RequestBody UserCreateDto createDto){
+    public ResponseEntity<AuthResponse> registerUser(@Valid @RequestBody UserCreateDto createDto){
         log.info("register user");
         return ResponseEntity.status(HttpStatus.OK).body(
                 userService.registerUser(createDto));

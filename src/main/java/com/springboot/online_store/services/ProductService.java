@@ -37,7 +37,7 @@ public class ProductService {
     }
 
     public ProductInfoDto getProduct(Long id) {
-        var product = productRepository.findById(id).orElseThrow(EntityNotFoundException::new);
+        var product = productRepository.findWithCategoryById(id).orElseThrow(EntityNotFoundException::new);
         return mapper.toProductInfoDto(product);
     }
 
@@ -104,16 +104,17 @@ public class ProductService {
                     specification.and(ProductSpecification.hasCategory(filter.category()));
         }
 
-        int pageNumber = filter.pageNumber() != null ?
-                filter.pageNumber() : BusinessConstants.DEFAULT_PAGE_NUMBER;
+        int pageNumber = filter.pageNumber() != null
+                ? filter.pageNumber() : BusinessConstants.DEFAULT_PAGE_NUMBER;
 
-        int pageSize = filter.pageSize() != null ?
-                filter.pageSize() : BusinessConstants.DEFAULT_PAGE_SIZE;
+        int pageSize = filter.pageSize() != null
+                && filter.pageSize() < BusinessConstants.DEFAULT_PAGE_SIZE
+                ? filter.pageSize() : BusinessConstants.DEFAULT_PAGE_SIZE;
 
         var pageable = Pageable.ofSize(pageSize).withPage(pageNumber);
         var products = productRepository.findAll(specification, pageable).toList();
 
-        log.info("received: {} products in catalog", products.size());
+        log.debug("received: {} products in catalog", products.size());
 
         return mapper.toProductInfoDtoList(products);
     }
@@ -137,7 +138,7 @@ public class ProductService {
         specification = fillSpecification(specification, searchFilter);
         var products = productRepository.findAll(specification, pageable).toList();
 
-        log.info("received: {} products", products.size());
+        log.debug("received: {} products", products.size());
 
         return mapper.toProductInfoDtoList(products);
     }

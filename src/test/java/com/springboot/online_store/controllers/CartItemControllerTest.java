@@ -2,7 +2,7 @@ package com.springboot.online_store.controllers;
 
 import com.springboot.online_store.dtos.cart.CartItemDto;
 import com.springboot.online_store.dtos.cart.UpdateCartItemDto;
-import com.springboot.online_store.services.CartItemService;
+import com.springboot.online_store.services.CartService;
 import jakarta.persistence.EntityNotFoundException;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
@@ -15,17 +15,16 @@ import tools.jackson.databind.ObjectMapper;
 
 import java.util.List;
 
-import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-@WebMvcTest(CartItemController.class)
+@WebMvcTest(CartController.class)
 class CartItemControllerTest {
 
     @MockitoBean
-    private CartItemService cartItemService;
+    private CartService cartItemService;
 
     @Autowired
     private MockMvc mockMvc;

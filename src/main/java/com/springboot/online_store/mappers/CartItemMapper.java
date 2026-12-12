@@ -11,7 +11,9 @@ import java.util.List;
 @Mapper(componentModel = MappingConstants.ComponentModel.SPRING)
 public interface CartItemMapper {
     @Mapping(source = "product.id", target = "productId")
+    @Mapping(source = "product.name", target = "productName")
     CartItemDto toCartItemDto(CartItem cartItem);
     @Mapping(source = "product.id", target = "productId")
+    @Mapping(source = "product.name", target = "productName")
     List<CartItemDto> toCartItemDtoList(List<CartItem> cartItem);
 }

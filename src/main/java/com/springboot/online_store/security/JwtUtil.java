@@ -3,10 +3,12 @@ package com.springboot.online_store.security;
 
 import com.springboot.online_store.dtos.user.UserCreateDto;
 import com.springboot.online_store.entities.User;
+import com.springboot.online_store.enums.UserRole;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.security.Keys;
 import jakarta.annotation.PostConstruct;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Component;
 
 import javax.crypto.SecretKey;
@@ -35,6 +37,16 @@ public class JwtUtil {
                 .issuedAt(new Date())
                 .expiration(new Date((new Date()).getTime() + jwtExpiration))
                 .claim("role", user.getRole())
+                .signWith(key)
+                .compact();
+    }
+
+    public String generateToken(UserDetails user){
+        return Jwts.builder()
+                .subject(user.getUsername())
+                .issuedAt(new Date())
+                .expiration(new Date((new Date()).getTime() + jwtExpiration))
+                .claim("role", user.getAuthorities())
                 .signWith(key)
                 .compact();
     }

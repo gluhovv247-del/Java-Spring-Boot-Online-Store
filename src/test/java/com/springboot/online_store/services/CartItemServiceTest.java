@@ -55,7 +55,7 @@ class CartItemServiceTest {
     private CartItemMapper mapper;
 
     @InjectMocks
-    private CartItemService cartItemService;
+    private CartService cartItemService;
 
     @Nested
     class CreateCartItem {

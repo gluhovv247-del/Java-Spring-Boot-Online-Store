@@ -5,6 +5,7 @@ import com.springboot.online_store.dtos.user.UserCreateDto;
 import com.springboot.online_store.dtos.user.UserLogin;
 import com.springboot.online_store.entities.Cart;
 import com.springboot.online_store.entities.User;
+import com.springboot.online_store.enums.UserRole;
 import com.springboot.online_store.exceptions.custom.UserAlreadyExistsException;
 import com.springboot.online_store.mappers.UserMapper;
 import com.springboot.online_store.repositories.CartRepository;
@@ -26,7 +27,6 @@ public class UserService {
     private final JwtUtil jwtUtil;
     private final AuthenticationManager authenticationManager;
     private final CartRepository cartRepository;
-
 
     public UserService(UserRepository userRepository, PasswordEncoder passwordEncoder, JwtUtil jwtUtil, AuthenticationManager authenticationManager, CartRepository cartRepository, UserMapper mapper) {
         this.userRepository = userRepository;
@@ -53,8 +53,7 @@ public class UserService {
                 );
         Cart cart = new Cart(user);
 
-        userRepository.save(user);
-        cartRepository.save(cart);
+        userRepository.save(user);        cartRepository.save(cart);
 
         return new AuthResponse(jwtUtil.generateToken(user));
     }
@@ -70,11 +69,9 @@ public class UserService {
                 (UserDetails) authentication.getPrincipal();
 
         assert userDetails != null;
-        User user = userRepository.findByEmail(userDetails.getUsername())
-                .orElseThrow(EntityNotFoundException::new);
 
         return new AuthResponse(
-                jwtUtil.generateToken(user)
+                jwtUtil.generateToken(userDetails)
         );
     }
 }

@@ -14,7 +14,7 @@ public record ProductInfoDto(
         BigDecimal price,
         int quantity,
         String imageUrl,
-        Category category,
+        String categoryName,
         LocalDateTime createdTime,
         LocalDateTime updatedTime,
         ProductStatus status

@@ -11,6 +11,7 @@ import java.util.List;
 
 @Mapper(componentModel = MappingConstants.ComponentModel.SPRING)
 public interface ProductMapper {
+    @Mapping(source = "category.name", target = "categoryName")
     ProductInfoDto toProductInfoDto(Product product);
     List<ProductInfoDto> toProductInfoDtoList(List<Product> products);
 }

@@ -53,7 +53,7 @@ public class Product {
     @Column(name = "updated_time", nullable = false)
     private LocalDateTime updatedTime;
 
-    @ManyToOne
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "category_id")
     private Category category;
 

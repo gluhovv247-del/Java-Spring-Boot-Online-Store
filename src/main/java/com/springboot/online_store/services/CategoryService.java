@@ -28,7 +28,8 @@ public class CategoryService {
         Category parentCategory = null;
 
         if(categoryDto.parentId() != null) {
-            parentCategory = categoryRepository.getReferenceById(categoryDto.parentId());
+            parentCategory = categoryRepository.findWithoutProductById(categoryDto.parentId())
+                    .orElseThrow(EntityNotFoundException::new);
         }
 
         Category category = new Category(categoryDto.name(), parentCategory);
@@ -41,7 +42,7 @@ public class CategoryService {
         if(pageSize == null || pageSize <= 0){
             pageSize = BusinessConstants.DEFAULT_PAGE_SIZE;
         }
-        if(pageNumber == null || pageNumber < 0){
+        if(pageNumber == null || pageNumber < 0 || pageNumber > BusinessConstants.DEFAULT_PAGE_NUMBER){
             pageNumber = BusinessConstants.DEFAULT_PAGE_NUMBER;
         }
 
@@ -63,13 +64,12 @@ public class CategoryService {
 
         category.setName(createDto.name());
 
-
         return mapper.toCategoryInfo(category);
     }
 
     @Transactional
     public void deleteCategory(Long id) {
-        var category = categoryRepository.findById(id)
+        var category = categoryRepository.findWithProductById(id)
                 .orElseThrow(EntityNotFoundException::new);
 
         if (!category.getProducts().isEmpty()) {
@@ -87,7 +87,7 @@ public class CategoryService {
     }
 
     public CategoryInfoDto getCategory(Long id) {
-        var category = categoryRepository.findById(id)
+        var category = categoryRepository.findWithoutProductById(id)
                 .orElseThrow(EntityNotFoundException::new);
         return mapper.toCategoryInfo(category);
     }

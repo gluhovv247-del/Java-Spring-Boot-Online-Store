@@ -7,6 +7,7 @@ import lombok.Builder;
 public record CartItemDto(
         @NotNull
         Long productId,
+        String productName,
         @NotNull
         @Min(1)
         @Max(5000)
