@@ -19,11 +19,10 @@ public record UserCreateDto(
         @Email
         String email,
         @NotBlank
+        @Size(min=8, max=64)
         String password,
         @NotBlank
         String phoneNumber,
-        @NotNull
-        UserRole role,
         LocalDate birthDate
 ) {
 }

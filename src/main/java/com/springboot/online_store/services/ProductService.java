@@ -37,16 +37,19 @@ public class ProductService {
     }
 
     public ProductInfoDto getProduct(Long id) {
+        log.debug("Getting product with id {}", id);
         var product = productRepository.findWithCategoryById(id).orElseThrow(EntityNotFoundException::new);
         return mapper.toProductInfoDto(product);
     }
 
     public ProductInfoDto createProduct(CreateAndUpdateProductDto productDto) {
+        log.debug("Creating product with name {}", productDto.name());
         Category category = categoryRepository.findById(productDto.categoryId())
                 .orElseThrow(EntityNotFoundException::new);
         ProductStatus status;
 
         if(productDto.quantity() == 0){
+            log.debug("product has discontinued status");
             status = ProductStatus.DISCONTINUED;
         }
         else{
@@ -65,16 +68,22 @@ public class ProductService {
         );
 
         product = productRepository.save(product);
+
+        log.debug("Product successfully created with id {}", product.getId());
         return mapper.toProductInfoDto(product);
     }
 
     public void deleteProduct(Long id) {
+        log.debug("Deleting product with id {}", id);
         var product = productRepository.findById(id).orElseThrow(EntityNotFoundException::new);
         productRepository.delete(product);
+        log.debug("Product with id {} successfully deleted", id);
     }
 
     @Transactional
     public ProductInfoDto updateProduct(Long id, CreateAndUpdateProductDto productDto) {
+        log.debug("Updating product with id {}", id);
+
         var product = productRepository.findById(id).orElseThrow(EntityNotFoundException::new);
         var category = categoryRepository.findById(productDto.categoryId())
                 .orElseThrow(EntityNotFoundException::new);
@@ -87,15 +96,21 @@ public class ProductService {
         product.setUpdatedTime(LocalDateTime.now());
 
         if (productDto.quantity() == 0) {
+            log.debug("product has discontinued status after updating");
             product.setStatus(ProductStatus.DISCONTINUED);
         } else {
             product.setStatus(productDto.status());
         }
 
+        log.debug("product with id {} successfully updated", product.getId());
+
         return mapper.toProductInfoDto(product);
     }
 
     public List<ProductInfoDto> getCatalog(ProductFilter filter) {
+        log.debug("Retrieving catalog of products on page {} with size {}",
+                filter.pageNumber(), filter.pageSize());
+
         Specification<Product> specification = Specification.unrestricted();
         specification = specification.and(ProductSpecification.isAvailable());
 
@@ -120,6 +135,8 @@ public class ProductService {
     }
 
     public List<ProductInfoDto> searchByFilter(ProductSearchFilter searchFilter){
+        log.debug("searching products with params {}", searchFilter);
+
         Specification<Product> specification = Specification.unrestricted();
         specification = specification.and(ProductSpecification.isAvailable());
 
@@ -145,6 +162,7 @@ public class ProductService {
 
     private Specification<Product> fillSpecification(Specification<Product> spec,
                                                      ProductSearchFilter filter){
+        log.debug("filling specification with parameters");
         if(filter.name() != null){
             spec = spec.and(ProductSpecification.hasName(filter.name()));
         }
@@ -154,6 +172,7 @@ public class ProductService {
         if(filter.minPrice() != null && filter.maxPrice() != null){
             spec = spec.and(ProductSpecification.priceBetween(filter.minPrice(), filter.maxPrice()));
         }
+        log.debug("specification successfully filled");
         return spec;
     }
 }

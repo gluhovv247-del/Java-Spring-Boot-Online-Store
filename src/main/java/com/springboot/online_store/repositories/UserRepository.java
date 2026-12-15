@@ -18,6 +18,8 @@ public interface UserRepository extends JpaRepository<User, Long> {
         LEFT JOIN FETCH u.cart c
         WHERE user.email = :email
         """)
+    Optional<User> findByEmailWithCart(@Param("email") String email);
+
     Optional<User> findByEmail(@Param("email") String email);
 
     boolean existsByEmail(@NotBlank @Email String email);

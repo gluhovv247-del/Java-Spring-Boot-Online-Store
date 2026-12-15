@@ -43,6 +43,7 @@ public class CartService {
 
     @Transactional
     public CartItemDto createCartItem(String email, CartItemDto cartItemDto) {
+        log.debug("Adding product {} to cart of user {}", cartItemDto.productId(), email);
         var product = productRepository.findWithCategoryById(cartItemDto.productId())
                 .orElseThrow(EntityNotFoundException::new);
         var cart = cartRepository.findCartByUserEmail(email)
@@ -56,15 +57,20 @@ public class CartService {
                 : cartItemDto.quantity();
 
         if (product.getQuantity() < newQuantity) {
+            log.debug("Insufficient stock for product {}: requested {}, available {}",
+                    product.getId(), newQuantity, product.getQuantity());
             throw new InsufficientStockException("Not enough products in stock");
         }
 
         if(!product.isActive()){
+            log.debug("Cannot add discontinued product {} to cart", product.getId());
             throw new DiscontinuedProductException("Product discontinued now");
         }
 
         if (cartItem != null) {
-            cartItem.setQuantity(cartItem.getQuantity() + cartItemDto.quantity());
+            log.debug("Updated quantity of existing cart item for product {} to {}",
+                    product.getId(), newQuantity);
+            cartItem.setQuantity(newQuantity);
         }
 
         else {
@@ -76,43 +82,63 @@ public class CartService {
         }
 
         cartItemRepository.save(cartItem);
+
+        log.debug("Product {} successfully added to cart of user {}",
+                product.getId(), email);
+
         return cartItemMapper.toCartItemDto(cartItem);
     }
 
     public CartDto getCartWithCartItems(String userEmail) {
+        log.debug("Retrieving cart with items for user {}", userEmail);
         var cart = cartRepository.findByUserEmailWithItems(userEmail)
                 .orElseThrow(EntityNotFoundException::new);
+        log.debug("Retrieved {} cart items", cart.getCartItem().size());
         return cartMapper.toCartDto(cart);
     }
 
     public void deleteCartItem(String userEmail, Long id) {
+        log.debug("Deleting cart item {} for user {}", id, userEmail);
         var cartItem = cartItemRepository.findById(id)
                 .orElseThrow(EntityNotFoundException::new);
         checkAccess(userEmail, cartItem);
 
         cartItemRepository.delete(cartItem);
+
+        log.debug("Cart item {} successfully deleted", id);
     }
 
     @Transactional
     public CartItemDto updateCartItem(String userEmail, Long id, UpdateCartItemDto cartItemDto) {
+        log.debug("Updating cart item {} for user {}", id, userEmail);
+
         var cartItem = cartItemRepository.findById(id)
                 .orElseThrow(EntityNotFoundException::new);
         var product = cartItem.getProduct();
         checkAccess(userEmail, cartItem);
 
         if(product.getQuantity() < cartItemDto.quantity()){
+            log.debug("Insufficient stock of products for updating{}: requested {}, available {}",
+                    product.getId(), cartItemDto.quantity(), product.getQuantity());
             throw new InsufficientStockException("Not enough products in stock");
         }
         if(product.getStatus() == ProductStatus.DISCONTINUED){
+            log.debug("Cannot update cart item {}: product {} is discontinued",
+                    id, product.getId());
             throw new DiscontinuedProductException("Product is discontinued now");
         }
 
         cartItem.setQuantity(cartItemDto.quantity());
 
+        log.debug("Cart item {} quantity successfully updated to {}",
+                id, cartItemDto.quantity());
+
         return cartItemMapper.toCartItemDto(cartItem);
     }
 
     public CartItemDto getCartItemById(String userEmail, Long id) {
+        log.debug("Retrieving cart item {} for user {}", id, userEmail);
+
         var cartItem = cartItemRepository.findById(id)
                 .orElseThrow(EntityNotFoundException::new);
         checkAccess(userEmail, cartItem);
@@ -124,6 +150,8 @@ public class CartService {
                 .orElseThrow(EntityNotFoundException::new);
 
         if(cart != cartItem.getCart()){
+            log.debug("Access denied for user {} to cart item {}",
+                    userEmail, cartItem.getId());
             throw new AccessDeniedException("Access denied to this resource");
         }
     }

@@ -1,6 +1,7 @@
 package com.springboot.online_store.entities;
 
 import com.springboot.online_store.enums.UserRole;
+import com.springboot.online_store.enums.UserStatus;
 import jakarta.persistence.*;
 import lombok.*;
 import org.hibernate.annotations.JdbcTypeCode;
@@ -13,6 +14,7 @@ import java.time.LocalDateTime;
 @Table(name = "users")
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 @Getter
+@Setter
 public class User {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -38,13 +40,21 @@ public class User {
     @Column(nullable = false, columnDefinition = "user_role")
     private UserRole role;
 
-    @OneToOne(mappedBy = "user", cascade = CascadeType.ALL)
+    @OneToOne(mappedBy = "user", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
     private Cart cart;
 
     @Column(name = "birth_date")
     private LocalDate birthDate;
 
-    public User(String firstName, String lastName, String email, String password, String phoneNumber, LocalDate birthDate, UserRole role) {
+    @Enumerated(EnumType.STRING)
+    @JdbcTypeCode(SqlTypes.NAMED_ENUM)
+    @Column(name = "status", nullable = false)
+    private UserStatus status;
+
+    @Column(name = "suspend_until")
+    private LocalDateTime suspendUntil;
+
+    public User(String firstName, String lastName, String email, String password, String phoneNumber, LocalDate birthDate, UserRole role, UserStatus status, LocalDateTime suspendUntil) {
         this.firstName = firstName;
         this.lastName = lastName;
         this.email = email;
@@ -52,6 +62,8 @@ public class User {
         this.phoneNumber = phoneNumber;
         this.birthDate = birthDate;
         this.role = role;
+        this.status = status;
+        this.suspendUntil = suspendUntil;
     }
 
     public String getFullName(){

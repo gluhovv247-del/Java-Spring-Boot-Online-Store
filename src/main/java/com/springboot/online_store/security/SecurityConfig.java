@@ -1,8 +1,5 @@
-package com.springboot.online_store.configs;
+package com.springboot.online_store.security;
 
-import com.springboot.online_store.security.AuthEntryPoint;
-import com.springboot.online_store.security.AuthTokenFilter;
-import com.springboot.online_store.services.CustomUserDetailsService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
