@@ -15,12 +15,14 @@ import com.springboot.online_store.repositories.ProductRepository;
 import com.springboot.online_store.repositories.UserRepository;
 import jakarta.persistence.EntityNotFoundException;
 import jakarta.transaction.Transactional;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 
 @Slf4j
 @Service
+@RequiredArgsConstructor
 public class CartService {
 
     private final CartItemRepository cartItemRepository;
@@ -28,18 +30,6 @@ public class CartService {
     private final CartRepository cartRepository;
     private final CartItemMapper cartItemMapper;
     private final CartMapper cartMapper;
-
-    public CartService(CartItemRepository cartItemRepository,
-                       ProductRepository productRepository,
-                       CartRepository cartRepository,
-                       CartItemMapper mapper, CartMapper cartMapper
-    ) {
-        this.cartItemRepository = cartItemRepository;
-        this.productRepository = productRepository;
-        this.cartRepository = cartRepository;
-        this.cartItemMapper = mapper;
-        this.cartMapper = cartMapper;
-    }
 
     @Transactional
     public CartItemDto createCartItem(String email, CartItemDto cartItemDto) {

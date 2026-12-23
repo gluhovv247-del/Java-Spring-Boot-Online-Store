@@ -1,9 +1,7 @@
 package com.springboot.online_store.security;
 
 
-import com.springboot.online_store.dtos.user.UserCreateDto;
 import com.springboot.online_store.entities.User;
-import com.springboot.online_store.enums.UserRole;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.security.Keys;
 import jakarta.annotation.PostConstruct;
@@ -41,15 +39,6 @@ public class JwtUtil {
                 .compact();
     }
 
-    public String generateToken(UserDetails user){
-        return Jwts.builder()
-                .subject(user.getUsername())
-                .issuedAt(new Date())
-                .expiration(new Date((new Date()).getTime() + jwtExpiration))
-                .claim("role", user.getAuthorities())
-                .signWith(key)
-                .compact();
-    }
 
     public String getUserFromToken(String token) {
         return Jwts.parser().verifyWith(key).build()

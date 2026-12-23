@@ -9,6 +9,7 @@ import com.springboot.online_store.mappers.CategoryMapper;
 import com.springboot.online_store.repositories.CategoryRepository;
 import jakarta.persistence.EntityNotFoundException;
 import jakarta.transaction.Transactional;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -17,14 +18,10 @@ import java.util.List;
 
 @Service
 @Slf4j
+@RequiredArgsConstructor
 public class CategoryService {
     private final CategoryRepository categoryRepository;
     private final CategoryMapper mapper;
-
-    public CategoryService(CategoryRepository categoryRepository, CategoryMapper mapper) {
-        this.categoryRepository = categoryRepository;
-        this.mapper = mapper;
-    }
 
     public CategoryInfoDto createCategory(CategoryCreateDto categoryDto) {
         log.debug("Creating category with name {}", categoryDto.name());

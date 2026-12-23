@@ -9,6 +9,7 @@ import org.hibernate.type.SqlTypes;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.List;
 
 @Entity
 @Table(name = "users")
@@ -35,14 +36,6 @@ public class User {
     @Column(name = "phone_number", length = 10, unique = true, nullable = false)
     private String phoneNumber;
 
-    @Enumerated(EnumType.STRING)
-    @JdbcTypeCode(SqlTypes.NAMED_ENUM)
-    @Column(nullable = false, columnDefinition = "user_role")
-    private UserRole role;
-
-    @OneToOne(mappedBy = "user", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
-    private Cart cart;
-
     @Column(name = "birth_date")
     private LocalDate birthDate;
 
@@ -53,6 +46,17 @@ public class User {
 
     @Column(name = "suspend_until")
     private LocalDateTime suspendUntil;
+
+    @Enumerated(EnumType.STRING)
+    @JdbcTypeCode(SqlTypes.NAMED_ENUM)
+    @Column(nullable = false, columnDefinition = "user_role")
+    private UserRole role;
+
+    @OneToOne(mappedBy = "user", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
+    private Cart cart;
+
+    @OneToMany(mappedBy = "user", fetch = FetchType.LAZY)
+    private List<RefreshToken> refreshTokens;
 
     public User(String firstName, String lastName, String email, String password, String phoneNumber, LocalDate birthDate, UserRole role, UserStatus status, LocalDateTime suspendUntil) {
         this.firstName = firstName;

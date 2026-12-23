@@ -1,7 +1,12 @@
 package com.springboot.online_store.dtos.user;
 
+import jakarta.validation.constraints.NotBlank;
+
 public record AuthResponse(
-        String accessToken
+        @NotBlank
+        String accessToken,
+        @NotBlank
+        String refreshToken
 ) {
 
 }

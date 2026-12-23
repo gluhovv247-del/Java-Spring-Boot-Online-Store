@@ -12,6 +12,7 @@ import com.springboot.online_store.sorting.ProductSort;
 import com.springboot.online_store.specifications.ProductSpecification;
 import jakarta.persistence.EntityNotFoundException;
 import jakarta.transaction.Transactional;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -23,18 +24,12 @@ import java.util.List;
 
 @Slf4j
 @Service
+@RequiredArgsConstructor
 public class ProductService {
     private final ProductRepository productRepository;
     private final CategoryRepository categoryRepository;
     private final ProductMapper mapper;
     private final ProductSort sort;
-
-    public ProductService(ProductRepository productRepository, CategoryRepository categoryRepository, ProductMapper mapper, ProductSort sort) {
-        this.productRepository = productRepository;
-        this.categoryRepository = categoryRepository;
-        this.mapper = mapper;
-        this.sort = sort;
-    }
 
     public ProductInfoDto getProduct(Long id) {
         log.debug("Getting product with id {}", id);

@@ -2,10 +2,13 @@ package com.springboot.online_store.services;
 
 import com.springboot.online_store.dtos.user.*;
 import com.springboot.online_store.entities.Cart;
+import com.springboot.online_store.entities.RefreshToken;
 import com.springboot.online_store.entities.User;
 import com.springboot.online_store.enums.UserRole;
 import com.springboot.online_store.enums.UserStatus;
+import com.springboot.online_store.exceptions.custom.AccountBannedException;
 import com.springboot.online_store.exceptions.custom.AccountSuspendedException;
+import com.springboot.online_store.exceptions.custom.RefreshTokenException;
 import com.springboot.online_store.exceptions.custom.UserAlreadyExistsException;
 import com.springboot.online_store.mappers.UserMapper;
 import com.springboot.online_store.repositories.CartRepository;
@@ -14,6 +17,7 @@ import com.springboot.online_store.security.JwtUtil;
 import jakarta.persistence.EntityExistsException;
 import jakarta.persistence.EntityNotFoundException;
 import jakarta.transaction.Transactional;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
@@ -22,10 +26,13 @@ import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
+import javax.security.auth.login.AccountLockedException;
+import java.security.NoSuchAlgorithmException;
 import java.time.LocalDateTime;
 
 @Slf4j
 @Service
+@RequiredArgsConstructor
 public class UserService {
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
@@ -33,15 +40,7 @@ public class UserService {
     private final AuthenticationManager authenticationManager;
     private final CartRepository cartRepository;
     private final UserMapper mapper;
-
-    public UserService(UserRepository userRepository, PasswordEncoder passwordEncoder, JwtUtil jwtUtil, AuthenticationManager authenticationManager, CartRepository cartRepository, UserMapper mapper) {
-        this.userRepository = userRepository;
-        this.passwordEncoder = passwordEncoder;
-        this.jwtUtil = jwtUtil;
-        this.authenticationManager = authenticationManager;
-        this.cartRepository = cartRepository;
-        this.mapper = mapper;
-    }
+    private final RefreshTokenService refreshTokenService;
 
     public AuthResponse registerUser(UserCreateDto userDto){
         log.debug("Register user with email {}", userDto.email());
@@ -68,9 +67,15 @@ public class UserService {
         userRepository.save(user);
         cartRepository.save(cart);
 
+        var accessToken = jwtUtil.generateToken(user);
+        var refreshToken = refreshTokenService.create(user);
+
         log.debug("user with email {} successfully registered", userDto.email());
 
-        return new AuthResponse(jwtUtil.generateToken(user));
+        return new AuthResponse(
+                accessToken,
+                refreshToken
+        );
     }
 
     @Transactional
@@ -80,16 +85,7 @@ public class UserService {
         var user = userRepository.findByEmailWithCart(userDto.email())
                 .orElseThrow(EntityNotFoundException::new);
 
-        if(user.getSuspendUntil() != null && user.getSuspendUntil().isBefore(LocalDateTime.now())){
-            user.setStatus(UserStatus.ACTIVE);
-            user.setSuspendUntil(null);
-            log.debug("status changed to active");
-        }
-        else{
-            log.debug("account suspended until {}", user.getSuspendUntil());
-            throw new AccountSuspendedException("your account suspended until " +
-                    user.getSuspendUntil());
-        }
+        checkStatus(user);
 
         Authentication authentication = authenticationManager.authenticate(
                 new UsernamePasswordAuthenticationToken(
@@ -103,10 +99,41 @@ public class UserService {
 
         assert userDetails != null;
 
+        var accessToken = jwtUtil.generateToken(user);
+        var refreshToken = refreshTokenService.create(user);
+
         log.debug("user with email {} successfully login", userDto.email());
 
         return new AuthResponse(
-                jwtUtil.generateToken(userDetails)
+                accessToken,
+                refreshToken
+        );
+    }
+
+    public void logout(String refreshToken){
+        refreshTokenService.revoke(refreshToken);
+        log.debug("user successfully logout");
+    }
+
+    @Transactional
+    public AuthResponse refresh(String refreshToken){
+        log.debug("refreshing tokens");
+        var token = refreshTokenService.getTokenByString(refreshToken);
+
+        refreshTokenService.verify(token);
+
+        var user = token.getUser();
+
+        refreshTokenService.revoke(refreshToken);
+
+        var accessToken = jwtUtil.generateToken(user);
+        var newRefreshToken = refreshTokenService.create(user);
+
+        log.debug("tokens successfully refreshed for user with email {}", user.getEmail());
+
+        return new AuthResponse(
+                accessToken,
+                newRefreshToken
         );
     }
 
@@ -178,5 +205,26 @@ public class UserService {
         user.setPassword(encodedPassword);
 
         log.debug("user password successfully updated");
+    }
+
+    private void checkStatus(User user){
+        if(user.getStatus() == UserStatus.ACTIVE){
+            return;
+        }
+        if (user.getSuspendUntil() != null && user.getSuspendUntil().isBefore(LocalDateTime.now())){
+            user.setStatus(UserStatus.ACTIVE);
+            user.setSuspendUntil(null);
+            log.debug("status changed to active");
+        }
+        else if(user.getStatus() == UserStatus.SUSPENDED){
+            log.debug("account suspended until {}", user.getSuspendUntil());
+            throw new AccountSuspendedException("your account suspended until " +
+                    user.getSuspendUntil());
+        }
+        else if(user.getStatus() == UserStatus.BANNED){
+            log.debug("The account has been banned indefinitely");
+            throw new AccountBannedException("The account has been banned indefinitely");
+
+        }
     }
 }
